@@ -1,0 +1,1089 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>신세계리테일랩 냉장 간편식 프로모션 현장 실행 점검 시스템</title>
+  <style>
+    /* ==========================================================================
+       1. Design System Tokens & Global CSS
+       ========================================================================== */
+    :root {
+      /* Brand Accent */
+      --color-primary: #8B1538;          /* 신세계 프리미엄 버건디 */
+      --color-primary-hover: #73102D;
+      --color-primary-light: #FDF2F4;
+      --color-accent-gold: #C5A059;       /* 서브 골드 엑센트 */
+
+      /* Neutral & Dark */
+      --color-slate-900: #0F172A;        /* 본문 텍스트 & 다크 헤더 */
+      --color-slate-800: #1E293B;
+      --color-slate-700: #334155;
+      --color-slate-500: #64748B;        /* 보조 텍스트 */
+      --color-slate-300: #CBD5E1;
+      --color-slate-200: #E2E8F0;        /* 보더 라인 */
+      --color-slate-100: #F1F5F9;        /* 칩/컨테이너 배경 */
+      --color-slate-50:  #F8FAFC;        /* 전체 페이지 배경 */
+      --color-white:     #FFFFFF;
+
+      /* Semantic Status */
+      --color-success: #059669;          /* 체크 완료, 적정 온도 (0~5℃) */
+      --color-success-bg: #ECFDF5;
+      --color-warning: #D97706;          /* 미확정, D-Day 임박 */
+      --color-warning-bg: #FFFBEB;
+      --color-danger: #DC2626;           /* 온도 이탈, 예산 초과, 위험 */
+      --color-danger-bg: #FEF2F2;
+
+      /* Typography & Utility */
+      --font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 16px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.08);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 10px 25px rgba(15, 23, 42, 0.12);
+    }
+
+    /* Reset & Base Styles */
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-family);
+      background-color: var(--color-slate-50);
+      color: var(--color-slate-900);
+      line-height: 1.5;
+      padding-bottom: 60px;
+    }
+    input, button, select, textarea { font-family: inherit; font-size: 14px; }
+    button { cursor: pointer; border: none; outline: none; }
+
+    /* Layout Structure */
+    .app-header {
+      background-color: var(--color-slate-900);
+      color: var(--color-white);
+      padding: 18px 32px;
+      border-bottom: 4px solid var(--color-primary);
+    }
+    .header-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .brand-title h1 { font-size: 22px; font-weight: 700; color: var(--color-white); letter-spacing: -0.5px; }
+    .brand-title p { font-size: 13px; color: var(--color-slate-300); margin-top: 4px; }
+    .header-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+
+    .d-day-badge {
+      background: var(--color-primary);
+      color: var(--color-white);
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-weight: 700;
+      font-size: 14px;
+      border: 1px solid var(--color-accent-gold);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn {
+      padding: 8px 16px;
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-primary { background: var(--color-primary); color: white; }
+    .btn-primary:hover { background: var(--color-primary-hover); }
+    .btn-outline { background: transparent; border: 1px solid var(--color-slate-300); color: var(--color-slate-700); }
+    .btn-outline:hover { background: var(--color-slate-100); }
+    .btn-gold { background: var(--color-accent-gold); color: var(--color-slate-900); font-weight: 700; }
+    .btn-gold:hover { opacity: 0.9; }
+
+    /* Mandatory 4 Compliance Banner */
+    .compliance-banner {
+      background: var(--color-primary-light);
+      border-bottom: 1px solid rgba(139, 21, 56, 0.2);
+      padding: 12px 32px;
+    }
+    .compliance-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .compliance-rules { display: flex; gap: 16px; font-size: 13px; font-weight: 600; color: var(--color-primary); flex-wrap: wrap; }
+    .compliance-rules span { display: inline-flex; align-items: center; gap: 4px; }
+
+    /* Main Container & Grid Layout */
+    .main-container {
+      max-width: 1400px;
+      margin: 24px auto;
+      padding: 0 16px;
+      display: grid;
+      grid-template-columns: 1fr 380px;
+      gap: 24px;
+    }
+
+    /* Cards & Containers */
+    .card {
+      background: var(--color-white);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--color-slate-200);
+      box-shadow: var(--shadow-sm);
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+
+    /* Summary Bar */
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .stat-card {
+      background: var(--color-white);
+      border: 1px solid var(--color-slate-200);
+      border-radius: var(--radius-md);
+      padding: 16px;
+    }
+    .stat-card .label { font-size: 12px; color: var(--color-slate-500); font-weight: 600; }
+    .stat-card .value { font-size: 22px; font-weight: 700; color: var(--color-slate-900); margin: 4px 0; }
+    .progress-bar {
+      height: 8px;
+      background: var(--color-slate-100);
+      border-radius: 4px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    .progress-fill { height: 100%; background: var(--color-primary); width: 0%; transition: width 0.4s ease; }
+
+    /* Store Mini Statistics Grid */
+    .store-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+      font-size: 11px;
+    }
+    .store-stat-box {
+      background: var(--color-slate-50);
+      border: 1px solid var(--color-slate-200);
+      padding: 6px;
+      border-radius: 4px;
+      text-align: center;
+    }
+    .store-stat-box strong { display: block; font-size: 13px; color: var(--color-primary); }
+
+    /* Filter Toolbar */
+    .filter-toolbar {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .filter-group { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .filter-label { font-size: 12px; font-weight: 700; color: var(--color-slate-700); width: 42px; }
+    .filter-chip {
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 13px;
+      background: var(--color-slate-100);
+      color: var(--color-slate-700);
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.2s;
+    }
+    .filter-chip.active { background: var(--color-slate-900); color: var(--color-white); font-weight: 600; }
+    .search-input {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1px solid var(--color-slate-300);
+      border-radius: var(--radius-sm);
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--color-primary); }
+
+    /* Checklist Item Styles */
+    .category-group { margin-bottom: 24px; }
+    .category-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--color-slate-800);
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--color-slate-200);
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .chk-item {
+      background: var(--color-white);
+      border: 1px solid var(--color-slate-200);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      margin-bottom: 8px;
+      transition: all 0.2s;
+    }
+    .chk-item.checked { background: var(--color-slate-50); border-color: var(--color-slate-300); }
+    .chk-item.checked .chk-title { text-decoration: line-through; color: var(--color-slate-500); }
+
+    .chk-header { display: flex; align-items: flex-start; gap: 12px; }
+    .chk-checkbox { width: 20px; height: 20px; margin-top: 2px; cursor: pointer; accent-color: var(--color-primary); }
+    .chk-body { flex: 1; }
+    .chk-title { font-weight: 600; font-size: 15px; color: var(--color-slate-900); }
+    .chk-desc { font-size: 13px; color: var(--color-slate-500); margin-top: 4px; line-height: 1.4; }
+
+    .badge-group { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; align-items: center; }
+    .badge { font-size: 11px; padding: 2px 8px; border-radius: 4px; font-weight: 700; }
+    .badge-critical { background: var(--color-danger-bg); color: var(--color-danger); border: 1px solid #FCA5A5; }
+    .badge-high { background: var(--color-warning-bg); color: var(--color-warning); border: 1px solid #FDE68A; }
+    .badge-medium { background: var(--color-slate-100); color: var(--color-slate-700); }
+    .badge-dept { background: #EFF6FF; color: #1D4ED8; }
+    .badge-store { background: #F3E8FF; color: #6B21A8; }
+
+    .accordion-toggle {
+      font-size: 12px;
+      color: var(--color-primary);
+      background: none;
+      font-weight: 600;
+      margin-top: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .accordion-toggle:hover { text-decoration: underline; }
+    .accordion-content {
+      display: none;
+      margin-top: 10px;
+      padding: 12px;
+      background: var(--color-slate-100);
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      color: var(--color-slate-800);
+      border-left: 3px solid var(--color-primary);
+    }
+    .accordion-content.show { display: block; }
+
+    /* QC Tracker Form & Logs */
+    .qc-form { display: flex; flex-direction: column; gap: 10px; }
+    .form-group { display: flex; flex-direction: column; gap: 4px; }
+    .form-group label { font-size: 12px; font-weight: 600; color: var(--color-slate-700); }
+    .form-control { padding: 8px 10px; border: 1px solid var(--color-slate-300); border-radius: var(--radius-sm); }
+    .form-control:focus { outline: none; border-color: var(--color-primary); }
+
+    .temp-log-list { margin-top: 14px; max-height: 220px; overflow-y: auto; }
+    .temp-log-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--color-slate-200);
+      font-size: 12px;
+    }
+
+    /* Item Table Modal / Widget */
+    .product-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      margin-top: 10px;
+    }
+    .product-table th, .product-table td {
+      border: 1px solid var(--color-slate-200);
+      padding: 8px;
+      text-align: left;
+    }
+    .product-table th { background: var(--color-slate-100); font-weight: 700; color: var(--color-slate-800); }
+
+    /* Modal System */
+    .modal-overlay {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(15, 23, 42, 0.6);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+      padding: 16px;
+    }
+    .modal-overlay.active { display: flex; }
+    .modal-box {
+      background: var(--color-white);
+      border-radius: var(--radius-lg);
+      max-width: 640px;
+      width: 100%;
+      max-height: 85vh;
+      overflow-y: auto;
+      padding: 24px;
+      box-shadow: var(--shadow-lg);
+    }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; border-bottom: 1px solid var(--color-slate-200); padding-bottom: 12px; }
+    .modal-header h3 { font-size: 18px; font-weight: 700; color: var(--color-slate-900); }
+    .modal-close-btn { background: none; font-size: 18px; color: var(--color-slate-500); cursor: pointer; }
+
+    /* Print Styles */
+    @media print {
+      body { background: white; color: black; padding: 0; }
+      .app-header, .compliance-banner, .filter-toolbar, .right-sidebar, .btn, .accordion-toggle { display: none !important; }
+      .main-container { display: block; width: 100%; margin: 0; padding: 0; }
+      .card { border: none; box-shadow: none; padding: 0; margin-bottom: 10px; }
+      .chk-item { page-break-inside: avoid; border-bottom: 1px solid #ccc; }
+      .print-header { display: block !important; margin-bottom: 20px; text-align: center; }
+      .print-signatures { display: flex !important; justify-content: space-around; margin-top: 50px; page-break-inside: avoid; }
+    }
+    .print-header, .print-signatures { display: none; }
+
+    /* Responsive Design */
+    @media (max-width: 960px) {
+      .main-container { grid-template-columns: 1fr; }
+      .app-header { padding: 16px; }
+      .compliance-banner { padding: 12px 16px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Printable Document Header -->
+  <div class="print-header">
+    <h2 style="font-size: 20px; font-weight: bold;">신세계리테일랩 냉장 간편식 프로모션 현장 실행 점검 보고서</h2>
+    <p style="font-size: 12px; color: #555; margin-top: 6px;">
+      점검 일자: <span id="print-date"></span> | 대상 점포: 센트럴점, 리버점, 파크점 | 행사 기간: 2026.09.04 ~ 09.10
+    </p>
+  </div>
+
+  <!-- Main Header -->
+  <header class="app-header">
+    <div class="header-container">
+      <div class="brand-title">
+        <h1>🏛️ 신세계리테일랩 현장 실행 점검 시스템</h1>
+        <p>냉장 간편식(HMR) 6종 다다익선 페스티벌 (2026.09.04 ~ 09.10) - 현장 무결점 실행(Flawless Execution)</p>
+      </div>
+      <div class="header-actions">
+        <div class="d-day-badge" id="dday-timer">⏳ D-17 (00시 00분)</div>
+        <button class="btn btn-gold" onclick="openModal('modal-products')">🍱 행사 6종 품목</button>
+        <button class="btn btn-gold" onclick="openModal('modal-budget')">💰 예산계산기</button>
+        <button class="btn btn-outline" style="color:white; border-color:white;" onclick="exportJSON()">📥 백업</button>
+        <button class="btn btn-primary" onclick="window.print()">🖨️ 보고서 인쇄</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 4대 절대 금지 수칙 상시 배너 -->
+  <div class="compliance-banner">
+    <div class="compliance-container">
+      <div class="compliance-rules">
+        <span>🚨 <b>[4대 절대 금지 수칙]</b></span>
+        <span>① 가격 임의 변경 금지</span>
+        <span>② 고객 보상 임의 약속 금지</span>
+        <span>③ 외부 메일 자동 발송 금지</span>
+        <span>④ 기안/로그 임의 삭제 금지</span>
+      </div>
+      <div>
+        <button class="btn btn-primary" style="font-size: 12px; padding: 4px 12px;" onclick="openModal('modal-pledge')">
+          <span id="pledge-status-btn">✍️ 준수 서약하기</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dashboard Main Layout -->
+  <main class="main-container">
+
+    <!-- Left Column: Checklist & Filter Controls -->
+    <section class="left-content">
+
+      <!-- Realtime Summary Bar -->
+      <div class="stats-bar">
+        <div class="stat-card">
+          <div class="label">종합 실행 진척률</div>
+          <div class="value" id="stat-total-percent">0%</div>
+          <div class="progress-bar"><div class="progress-fill" id="stat-total-bar"></div></div>
+          <div style="font-size: 11px; color: var(--color-slate-500); margin-top: 6px;" id="stat-count-text">0 / 25 항목 완료</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">점포별 잔여 미완료 과제</div>
+          <div class="store-stats-grid">
+            <div class="store-stat-box">센트럴점<strong id="stat-cnt-central">0건</strong></div>
+            <div class="store-stat-box">리버점<strong id="stat-cnt-river">0건</strong></div>
+            <div class="store-stat-box">파크점<strong id="stat-cnt-park">0건</strong></div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="label">프로모션 누적 할인 집계액</div>
+          <div class="value" id="stat-budget">0원</div>
+          <div style="font-size: 11px; color: var(--color-slate-500);" id="stat-budget-warn">총 한도: 8,000,000원 (안정)</div>
+        </div>
+      </div>
+
+      <!-- Filter Toolbar -->
+      <div class="card filter-toolbar">
+        <div class="filter-group">
+          <span class="filter-label">점포:</span>
+          <div class="filter-chip active" data-filter="store" data-val="ALL" onclick="setFilter('store', 'ALL', this)">전체 점포</div>
+          <div class="filter-chip" data-filter="store" data-val="CENTRAL" onclick="setFilter('store', 'CENTRAL', this)">센트럴점</div>
+          <div class="filter-chip" data-filter="store" data-val="RIVER" onclick="setFilter('store', 'RIVER', this)">리버점</div>
+          <div class="filter-chip" data-filter="store" data-val="PARK" onclick="setFilter('store', 'PARK', this)">파크점</div>
+        </div>
+
+        <div class="filter-group">
+          <span class="filter-label">부서:</span>
+          <div class="filter-chip active" data-filter="dept" data-val="ALL" onclick="setFilter('dept', 'ALL', this)">전체 부서</div>
+          <div class="filter-chip" data-filter="dept" data-val="STORE" onclick="setFilter('dept', 'STORE', this)">영업</div>
+          <div class="filter-chip" data-filter="dept" data-val="SCM" onclick="setFilter('dept', 'SCM', this)">SCM</div>
+          <div class="filter-chip" data-filter="dept" data-val="IT" onclick="setFilter('dept', 'IT', this)">IT/POS</div>
+          <div class="filter-chip" data-filter="dept" data-val="CS" onclick="setFilter('dept', 'CS', this)">CS/안내</div>
+          <div class="filter-chip" data-filter="dept" data-val="MKT" onclick="setFilter('dept', 'MKT', this)">마케팅</div>
+        </div>
+
+        <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+          <input type="text" class="search-input" id="search-input" style="flex:1;" placeholder="🔍 점검 항목, 키워드 검색 (예: 온도, POP, 바코드, 환불...)" oninput="onSearchChange(this.value)">
+          <select class="form-control" style="width: 160px;" id="status-select" onchange="setStatusFilter(this.value)">
+            <option value="ALL">상태: 전체 보기</option>
+            <option value="PENDING">미완료 항목만</option>
+            <option value="DONE">완료 항목만</option>
+            <option value="CRITICAL">긴급(Critical)만</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Checklist Container -->
+      <div id="checklist-container"></div>
+
+    </section>
+
+    <!-- Right Column: QC Tracker & Quick Actions -->
+    <aside class="right-sidebar">
+
+      <!-- QC Temperature Tracker -->
+      <div class="card">
+        <h3 style="font-size: 15px; margin-bottom: 12px; color: var(--color-slate-800); display: flex; align-items: center; justify-content: space-between;">
+          <span>🌡️ 0℃~5℃ 냉장 쇼케이스 기록기</span>
+          <span style="font-size: 11px; font-weight: normal; color: var(--color-primary);">1일 3회 필수</span>
+        </h3>
+        <form class="qc-form" onsubmit="handleTempSubmit(event)">
+          <div class="form-group">
+            <label>점포 선택</label>
+            <select class="form-control" id="qc-store" required>
+              <option value="센트럴점">센트럴점</option>
+              <option value="리버점">리버점</option>
+              <option value="파크점">파크점</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>측정 시간대</label>
+            <select class="form-control" id="qc-slot" required>
+              <option value="오픈 (09:00)">오픈 (09:00)</option>
+              <option value="피크 (16:00)">피크 (16:00)</option>
+              <option value="마감 (21:00)">마감 (21:00)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>측정 온도 (℃)</label>
+            <input type="number" step="0.1" class="form-control" id="qc-temp" placeholder="예: 3.2" required>
+          </div>
+          <button type="submit" class="btn btn-primary" style="margin-top: 6px;">온도 기록 저장</button>
+        </form>
+
+        <div class="temp-log-list" id="temp-log-list">
+          <!-- Temp logs dynamically rendered -->
+        </div>
+      </div>
+
+      <!-- Quick Action Buttons -->
+      <div class="card">
+        <h3 style="font-size: 15px; margin-bottom: 12px; color: var(--color-slate-800);">⚡ 현장 퀵 매뉴얼 & 비상 대응</h3>
+        <div style="display: flex; flex-direction: column; gap: 8px;">
+          <button class="btn btn-outline" style="text-align: left; justify-content: flex-start;" onclick="openModal('modal-faq')">
+            📋 고객 응대 FAQ 5종 스크립트
+          </button>
+          <button class="btn btn-outline" style="text-align: left; justify-content: flex-start; color: var(--color-danger); border-color: var(--color-danger);" onclick="openModal('modal-contingency')">
+            🚨 현장 비상 대응 프로토콜
+          </button>
+          <button class="btn btn-outline" style="text-align: left; justify-content: flex-start;" onclick="openModal('modal-products')">
+            🍱 대상 품목 6종 사양표
+          </button>
+          <button class="btn btn-outline" style="text-align: left; justify-content: flex-start;" onclick="resetAllData()">
+            🔄 점검 데이터 초기화 (Reset)
+          </button>
+        </div>
+      </div>
+
+      <!-- Store Contact Information Card -->
+      <div class="card" style="font-size: 12px; color: var(--color-slate-700);">
+        <h4 style="font-size: 13px; font-weight: 700; margin-bottom: 8px;">📞 본사 비상 핫라인</h4>
+        <p>• IT/POS 핫라인: 02-1234-5678</p>
+        <p>• SCM 물류 긴급: 02-1234-5679</p>
+        <p>• CS/품질관리: 02-1234-5680</p>
+      </div>
+
+    </aside>
+
+  </main>
+
+  <!-- Print Signature Section -->
+  <div class="print-signatures">
+    <div>점포 작성자: __________________ (인)</div>
+    <div>점포 관리자: __________________ (인)</div>
+    <div>본사 TF팀장: __________________ (인)</div>
+  </div>
+
+  <!-- MODALS SYSTEM -->
+
+  <!-- 1. 준수 서약 모달 -->
+  <div class="modal-overlay" id="modal-pledge">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>✍️ 4대 절대 금지 수칙 준수 서약서</h3>
+        <button class="modal-close-btn" onclick="closeModal('modal-pledge')">✕</button>
+      </div>
+      <div style="font-size: 13px; line-height: 1.6; color: var(--color-slate-700);">
+        <p>본인은 신세계리테일랩 냉장 간편식 프로모션 진행에 있어 현장 무결점 실행을 위해 아래 4대 절대 금지 수칙을 철저히 준수할 것을 서약합니다.</p>
+        <ul style="margin: 12px 0; padding-left: 20px; background: var(--color-slate-50); padding: 12px 12px 12px 28px; border-radius: 6px;">
+          <li style="margin-bottom: 6px;"><b>[가격 임의 변경 금지]</b> 마스터 바코드 스캔 결제 외 수기 단가 변경 및 임의 할인 절대 불가</li>
+          <li style="margin-bottom: 6px;"><b>[고객 보상 임의 약속 금지]</b> 결품/대기 시 개인적 상품권/사은품 구두 약속 금지 (익일 입고 안내로 통일)</li>
+          <li style="margin-bottom: 6px;"><b>[외부 메일 자동 발송 금지]</b> 비인가 메일링 툴 또는 개인 메일을 통한 자동 홍보 메일 발송 금지</li>
+          <li><b>[기안 및 파일 삭제 금지]</b> POS 정산 원장 및 일일 온도 기록부 등 감사 데이터 3년간 보존</li>
+        </ul>
+        <div class="form-group" style="margin-top: 16px;">
+          <label>서약자 성명 / 사번 (또는 직급)</label>
+          <input type="text" id="pledge-name-input" class="form-control" placeholder="예: 홍길동 (센트럴점 HMR 파트장)">
+        </div>
+      </div>
+      <div style="margin-top: 20px; text-align: right;">
+        <button class="btn btn-primary" onclick="submitPledge()">서약 제출 및 완료</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. FAQ 모달 -->
+  <div class="modal-overlay" id="modal-faq">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>📋 현장 고객 응대 FAQ 5종 스크립트</h3>
+        <button class="modal-close-btn" onclick="closeModal('modal-faq')">✕</button>
+      </div>
+      <div style="font-size: 13px; display: flex; flex-direction: column; gap: 14px;">
+        <div style="background: var(--color-slate-50); padding: 10px; border-radius: 6px; border-left: 3px solid var(--color-primary);">
+          <b>Q1. 6종 상품 중 서로 다른 상품을 섞어 사도 10% 할인이 되나요?</b><br>
+          <span style="color: var(--color-slate-700);">A1. 네, 행사 대상 냉장 간편식 6종 중 종류에 상관없이 총 수량이 2개 이상이면 교차 10% 자동 할인이 적용됩니다.</span>
+        </div>
+        <div style="background: var(--color-slate-50); padding: 10px; border-radius: 6px; border-left: 3px solid var(--color-primary);">
+          <b>Q2. 3개 이상 구매해도 할인이 동일하게 적용되나요?</b><br>
+          <span style="color: var(--color-slate-700);">A2. 네, 2개 이상 구매 시 전체 행사 구매 수량에 대해 개당 10% 할인이 모두 동일하게 적용됩니다.</span>
+        </div>
+        <div style="background: var(--color-slate-50); padding: 10px; border-radius: 6px; border-left: 3px solid var(--color-primary);">
+          <b>Q3. 신세계 포인트 적립 및 타 쿠폰 중복 할인이 가능한가요?</b><br>
+          <span style="color: var(--color-slate-700);">A3. 포인트 적립은 정상 가능하나, 타 행사 개별 할인 쿠폰과의 중복 적용은 불가능합니다.</span>
+        </div>
+        <div style="background: var(--color-slate-50); padding: 10px; border-radius: 6px; border-left: 3px solid var(--color-primary);">
+          <b>Q4. 2개 구매 후 1개만 부분 환불이 가능한가요?</b><br>
+          <span style="color: var(--color-slate-700);">A4. 부분 환불 시 잔여 수량이 1개가 되어 다다익선 할인 조건이 해제되므로, 기존 적용된 10% 할인 차액을 차감 정산 후 환불해 드립니다.</span>
+        </div>
+        <div style="background: var(--color-slate-50); padding: 10px; border-radius: 6px; border-left: 3px solid var(--color-primary);">
+          <b>Q5. 상품이 품절되었습니다. 대체 상품권이나 예약 수령이 가능한가요?</b><br>
+          <span style="color: var(--color-slate-700);">A5. 죄송하지만 별도의 대체 상품권이나 구두 예약은 제공되지 않으며, 익일 새벽 일괄 재입고 후 매장에서 정상 구매 가능하십니다.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. 비상 대응 프로토콜 모달 -->
+  <div class="modal-overlay" id="modal-contingency">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 style="color: var(--color-danger);">🚨 현장 비상 대응 프로토콜 (Contingency Guide)</h3>
+        <button class="modal-close-btn" onclick="closeModal('modal-contingency')">✕</button>
+      </div>
+      <div style="font-size: 13px; display: flex; flex-direction: column; gap: 12px;">
+        <div style="background: var(--color-danger-bg); padding: 12px; border-radius: 6px; border: 1px solid #FCA5A5;">
+          <b style="color: var(--color-danger);">[비상 1] 인기 품목 조기 결품 발생 시</b><br>
+          16:00 긴급 추가 발주 루틴 가동 ➔ 익일 D+1 새벽 우선 배송 확약 ➔ 매대 '익일 입고 안내문' 게시 (개인적 임의 보상 절대 금지).
+        </div>
+        <div style="background: var(--color-danger-bg); padding: 12px; border-radius: 6px; border: 1px solid #FCA5A5;">
+          <b style="color: var(--color-danger);">[비상 2] POS 교차 할인 미적용 오류 발생 시</b><br>
+          IT 비상 핫라인 즉시 접수 ➔ 수기 단가 변경 절대 금지 ➔ 본사 승인 바코드 매뉴얼 결제 대체.
+        </div>
+        <div style="background: var(--color-danger-bg); padding: 12px; border-radius: 6px; border: 1px solid #FCA5A5;">
+          <b style="color: var(--color-danger);">[비상 3] 쇼케이스 온도 5℃ 초과 이탈 시</b><br>
+          매대 진열 상품 전량 철수 ➔ 예비 냉장고 즉시 이송 ➔ 설비팀 긴급 수리 요청 ➔ QC팀 품질 안전 판정 후 재진열.
+        </div>
+        <div style="background: var(--color-danger-bg); padding: 12px; border-radius: 6px; border: 1px solid #FCA5A5;">
+          <b style="color: var(--color-danger);">[비상 4] 프로모션 누적 예산 87.5%(700만 원) 도달 시</b><br>
+          마케팅팀 비상 통보 ➔ 1인당 최대 구매 수량 4개 제한 프로토콜 전환 및 POS 수량 제한 락 설정.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. 예산 시뮬레이터 모달 -->
+  <div class="modal-overlay" id="modal-budget">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>💰 프로모션 할인 소진액 시뮬레이터</h3>
+        <button class="modal-close-btn" onclick="closeModal('modal-budget')">✕</button>
+      </div>
+      <div style="font-size: 13px;">
+        <p>현재까지 3개 점포에서 집계된 누적 할인 소진액을 업데이트하세요. (총 예산 한도: 8,000,000원)</p>
+        <div class="form-group" style="margin-top: 14px;">
+          <label>현재 누적 할인 소진액 (원)</label>
+          <input type="number" id="budget-input-val" class="form-control" placeholder="예: 4850000">
+        </div>
+        <p style="margin-top: 8px; font-size: 11px; color: var(--color-slate-500);">
+          ※ 7,000,000원(87.5%) 이상 입력 시 대시보드 경고 알림이 활성화됩니다.
+        </p>
+      </div>
+      <div style="margin-top: 20px; text-align: right;">
+        <button class="btn btn-primary" onclick="updateBudget()">소진액 업데이트</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. 행사 품목 사양 모달 -->
+  <div class="modal-overlay" id="modal-products">
+    <div class="modal-box" style="max-width: 720px;">
+      <div class="modal-header">
+        <h3>🍱 냉장 간편식(HMR) 행사 6종 품목 사양</h3>
+        <button class="modal-close-btn" onclick="closeModal('modal-products')">✕</button>
+      </div>
+      <div style="font-size: 13px;">
+        <p>2개 이상 교차 구매 시 개당 10% 즉시 할인이 적용됩니다.</p>
+        <table class="product-table">
+          <thead>
+            <tr>
+              <th>코드</th>
+              <th>상품명</th>
+              <th>규격</th>
+              <th>정상가</th>
+              <th>할인가 (10%↓)</th>
+              <th>카테고리</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>HMR-001</td><td><b>프리미엄 비프 찹스테이크</b></td><td>350g</td><td>12,900원</td><td><b style="color:var(--color-primary);">11,610원</b></td><td>육류 주력</td></tr>
+            <tr><td>HMR-002</td><td><b>쉬림프 바질페스토 파스타</b></td><td>380g</td><td>9,900원</td><td><b style="color:var(--color-primary);">8,910원</b></td><td>양식 대표</td></tr>
+            <tr><td>HMR-003</td><td><b>직화 소불고기 전골</b></td><td>450g</td><td>11,900원</td><td><b style="color:var(--color-primary);">10,710원</b></td><td>한식 대표</td></tr>
+            <tr><td>HMR-004</td><td><b>트러플 크림 리조또</b></td><td>330g</td><td>8,900원</td><td><b style="color:var(--color-primary);">8,010원</b></td><td>양식/간편식</td></tr>
+            <tr><td>HMR-005</td><td><b>칼칼 얼큰 버섯 순두부찌개</b></td><td>420g</td><td>7,900원</td><td><b style="color:var(--color-primary);">7,110원</b></td><td>국/찌개류</td></tr>
+            <tr><td>HMR-006</td><td><b>데리야끼 연어 스테이크</b></td><td>300g</td><td>13,900원</td><td><b style="color:var(--color-primary);">12,510원</b></td><td>수산 프리미엄</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- JavaScript Logics -->
+  <script>
+    /* ==========================================================================
+       1. Master Checklist Data Definition (Full 25 Items across 6 Categories)
+       ========================================================================== */
+    const CHECKLIST_MASTER = [
+      // Cat 1: 미확정 과제 확정 (3개)
+      { id: "chk-01", category: "cat-1", categoryTitle: "1. [미확정 과제] D-10 ~ D-07 핵심 과제 확정", title: "점포별 주력 매대 위치 및 도면 확정", desc: "센트럴점(메인 엔드캡+오픈 쇼케이스), 리버점(신선 아일랜드), 파크점(델리 전면 쇼케이스) 확정", dept: "STORE", store: "ALL", riskLevel: "CRITICAL", deadline: "D-10", guide: "8월 25일까지 매대 실측 도면 및 Face 수를 확정하여 TF로 제출." },
+      { id: "chk-02", category: "cat-1", categoryTitle: "1. [미확정 과제] D-10 ~ D-07 핵심 과제 확정", title: "협력사 추가 공급량 및 예비 버퍼 수령", desc: "초도 물량 200% 확보, D+1 새벽 보충 배송, 예비 생산 버퍼 30% 확약서 작성", dept: "SCM", store: "ALL", riskLevel: "HIGH", deadline: "D-08", guide: "행사 종료 후 잔여분 반품 및 냉동 전환 사전 협의 준수." },
+      { id: "chk-03", category: "cat-1", categoryTitle: "1. [미확정 과제] D-10 ~ D-07 핵심 과제 확정", title: "점포별 피크타임 전담 지원 인력 배치 확정", desc: "피크타임(17~20시) 지원 인력 확정 (센트럴 2명, 리버 1명, 파크 1명)", dept: "STORE", store: "ALL", riskLevel: "HIGH", deadline: "D-07", guide: "점포별 전담 관리자 1인 필수 지정 및 대기 조 편성." },
+
+      // Cat 2: 운영/설비 콜드체인 점검 (6개)
+      { id: "chk-04", category: "cat-2", categoryTitle: "2. [운영/설비] 쇼케이스 규격 및 0℃~5℃ 콜드체인 점검", title: "쇼케이스 디지털 온도계 정상 작동 점검", desc: "0℃~5℃ 적정 온도 유지 확인 및 1일 3회 기록부 비치", dept: "STORE", store: "ALL", riskLevel: "CRITICAL", deadline: "상시", guide: "온도 5℃ 초과 이탈 시 매대 상품 철수 후 비상 프로토콜 발동." },
+      { id: "chk-05", category: "cat-2", categoryTitle: "2. [운영/설비] 쇼케이스 규격 및 0℃~5℃ 콜드체인 점검", title: "선입선출(FIFO) 진열 라벨링 및 유통기한 관리", desc: "유통기한 잔여 24시간 미만 상품 사전 분리 및 라벨링 점검", dept: "STORE", store: "ALL", riskLevel: "HIGH", deadline: "상시", guide: "매일 마감(21:00) 후 전 수량 유통기한 전수 검사." },
+      { id: "chk-06", category: "cat-2", categoryTitle: "2. [운영/설비] 쇼케이스 규격 및 0℃~5℃ 콜드체인 점검", title: "센트럴점 듀얼 매대 온도 균일성 점검", desc: "메인 엔드캡 및 오픈 쇼케이스 풍량 및 냉기 순환 구역 점검", dept: "STORE", store: "CENTRAL", riskLevel: "MEDIUM", deadline: "D-02", guide: "냉기 배출구 차단 진열 금지 (적재 높이 제한 준수)." },
+      { id: "chk-07", category: "cat-2", categoryTitle: "2. [운영/설비] 쇼케이스 규격 및 0℃~5℃ 콜드체인 점검", title: "리버점 독립 아일랜드 매대 콘센트 및 안전 점검", desc: "독립 매대 전원선 누전 방지 및 가림막 설정", dept: "STORE", store: "RIVER", riskLevel: "MEDIUM", deadline: "D-02", guide: "고객 동선 간섭 방지 안전 배선 몰딩 부착." },
+      { id: "chk-08", category: "cat-2", categoryTitle: "2. [운영/설비] 쇼케이스 규격 및 0℃~5℃ 콜드체인 점검", title: "파크점 델리 전면 쇼케이스 조명 및 청결도 검수", desc: "LED 조명 발열 점검 및 매대 청결 소독 실시", dept: "STORE", store: "PARK", riskLevel: "MEDIUM", deadline: "D-02", guide: "식품위생 기준에 따른 살균 소독제 청소 기록 작성." },
+      { id: "chk-09", category: "cat-2", categoryTitle: "2. [운영/설비] 쇼케이스 규격 및 0℃~5℃ 콜드체인 점검", title: "예비 냉장고 보관 공간 확보", desc: "백룸 예비 냉장고 내 프로모션 전용 파출 구역 확보", dept: "SCM", store: "ALL", riskLevel: "HIGH", deadline: "D-01", guide: "타 일반 상품과 혼적 보관 절대 금지." },
+
+      // Cat 3: 가격/POS 및 POP 검증 (5개)
+      { id: "chk-10", category: "cat-3", categoryTitle: "3. [가격/POS] 교차 10% 자동 할인 룰 및 표준 POP 검증", title: "POS 교차 2개 이상 구매 시 10% 자동 할인 테스트", desc: "6종 교차 구매 수량 2개 이상 시 개당 10% 자동 할인 마스터 검증", dept: "IT", store: "ALL", riskLevel: "CRITICAL", deadline: "D-02", guide: "수기 단가 변경 및 임의 할인 키 입력 절대 금지." },
+      { id: "chk-11", category: "cat-3", categoryTitle: "3. [가격/POS] 교차 10% 자동 할인 룰 및 표준 POP 검증", title: "공식 10% 할인 연출 POP 및 가격표 부착", desc: "본사 승인 표준 POP 부착 및 정상가/할인가 명확히 표기", dept: "MKT", store: "ALL", riskLevel: "HIGH", deadline: "D-01", guide: "임의 수기 작성 POP 부착 엄금." },
+      { id: "chk-12", category: "cat-3", categoryTitle: "3. [가격/POS] 교차 10% 자동 할인 룰 및 표준 POP 검증", title: "마스터 바코드 스캔 정상 결제 테스트", desc: "6종 전 품목 바코드 인식 및 가격 오류 검증 테스트", dept: "IT", store: "ALL", riskLevel: "CRITICAL", deadline: "D-01", guide: "인식 불량 바코드 즉시 재생성 부착." },
+      { id: "chk-13", category: "cat-3", categoryTitle: "3. [가격/POS] 교차 10% 자동 할인 룰 및 표준 POP 검증", title: "부분 환불 시 10% 할인 차액 자동 정산 테스트", desc: "2개 구매 후 1개 부분 환불 시 10% 할인 차액 차감 로직 검증", dept: "IT", store: "ALL", riskLevel: "HIGH", deadline: "D-02", guide: "환불 케이스별 매뉴얼 캐셔 사전 숙지." },
+      { id: "chk-14", category: "cat-3", categoryTitle: "3. [가격/POS] 교차 10% 자동 할인 룰 및 표준 POP 검증", title: "신세계 포인트 적립 및 중복 할인 제한 테스트", desc: "포인트 정상 적립 및 타 쿠폰 중복 차단 로직 점검", dept: "IT", store: "ALL", riskLevel: "MEDIUM", deadline: "D-02", guide: "중복 할인 불가 안내 가이드 부착." },
+
+      // Cat 4: SCM/공급망 점검 (4개)
+      { id: "chk-15", category: "cat-4", categoryTitle: "4. [SCM/공급망] 초도 200% 입고 및 긴급 발주 라우팅", title: "초도 물량 200% 입고 완료 점검", desc: "행사 개시 D-1까지 3개 점포 입고 및 검수 완료", dept: "SCM", store: "ALL", riskLevel: "CRITICAL", deadline: "D-01", guide: "입고 미달 시 SCM 물류 긴급 핫라인 보고." },
+      { id: "chk-16", category: "cat-4", categoryTitle: "4. [SCM/공급망] 초도 200% 입고 및 긴급 발주 라우팅", title: "16:00 긴급 보충 발주 라우팅 체계 가동 준비", desc: "주문 수량 조기 소진 시 D+1 새벽 우선 입고 라우팅 설정", dept: "SCM", store: "ALL", riskLevel: "HIGH", deadline: "D-01", guide: "매일 15:30 재고 전수 조사 후 발주 승인." },
+      { id: "chk-17", category: "cat-4", categoryTitle: "4. [SCM/공급망] 초도 200% 입고 및 긴급 발주 라우팅", title: "주말 피크 타임 물류 파출 대기 차량 확보", desc: "토/일요일 긴급 배송 차량 1대 비상 대기", dept: "SCM", store: "ALL", riskLevel: "HIGH", deadline: "D-01", guide: "센터-점포 간 비상 배송 루틴 사전 점검." },
+      { id: "chk-18", category: "cat-4", categoryTitle: "4. [SCM/공급망] 초도 200% 입고 및 긴급 발주 라우팅", title: "협력사 예비 버퍼 30% 출고 준비 상태 확인", desc: "협력사 공장 잔여 버퍼 물량 일일 출고 점검", dept: "SCM", store: "ALL", riskLevel: "MEDIUM", deadline: "상시", guide: "일별 판매 소진율 모니터링 공유." },
+
+      // Cat 5: CS/현장 가이드 (5개)
+      { id: "chk-19", category: "cat-5", categoryTitle: "5. [CS/현장직원] 5대 FAQ 숙지 및 임의 보상 금지 준수", title: "현장 직원 대상 FAQ 5종 스크립트 교육", desc: "교차 구매, 부분 환불, 품절 안내 스크립트 교육 완료", dept: "CS", store: "ALL", riskLevel: "HIGH", deadline: "D-01", guide: "안내데스크 및 계산원 전원 숙지 상태 체크." },
+      { id: "chk-20", category: "cat-5", categoryTitle: "5. [CS/현장직원] 5대 FAQ 숙지 및 임의 보상 금지 준수", title: "품절 시 개인적 임의 보상 약속 금지 교육", desc: "대체 상품권/사은품 구두 약속 엄금 및 익일 재입고 안내 일원화", dept: "CS", store: "ALL", riskLevel: "CRITICAL", deadline: "D-01", guide: "4대 금지 수칙 위반 시 감사 조치." },
+      { id: "chk-21", category: "cat-5", categoryTitle: "5. [CS/현장직원] 5대 FAQ 숙지 및 임의 보상 금지 준수", title: "계산대 현장 교차 구매 안내 팝업 스탠드 설치", desc: "계산대 앞 2개 이상 구매 시 10% 할인 미니 안내판 설치", dept: "CS", store: "ALL", riskLevel: "MEDIUM", deadline: "D-01", guide: "고객 문의 사전 예방 유도." },
+      { id: "chk-22", category: "cat-5", categoryTitle: "5. [CS/현장직원] 5대 FAQ 숙지 및 임의 보상 금지 준수", title: "외부 자동 메일링 금지 교육", desc: "개인 메일링 툴을 통한 고객 홍보 발송 금지", dept: "CS", store: "ALL", riskLevel: "CRITICAL", deadline: "D-01", guide: "사내 승인 채널 외 홍보 엄금." },
+      { id: "chk-23", category: "cat-5", categoryTitle: "5. [CS/현장직원] 5대 FAQ 숙지 및 임의 보상 금지 준수", title: "고객 불만 응대 비상 상급자 호출 체계 점검", desc: "계산대 내 비상 인터폰 및 담당 파트장 즉시 호출", dept: "CS", store: "ALL", riskLevel: "MEDIUM", deadline: "D-01", guide: "5분 이내 현장 처리 지원." },
+
+      // Cat 6: 예산/보안 정산 (2개)
+      { id: "chk-24", category: "cat-6", categoryTitle: "6. [예산/보안] 일일 22:00 정산 및 데이터 무결성 보존", title: "일일 22:00 정산 원장 및 소진액 집계", desc: "총 예산 800만 원 한도 내 소진액 매일 마감 시 집계", dept: "MKT", store: "ALL", riskLevel: "HIGH", deadline: "상시", guide: "소진액 700만 원(87.5%) 도달 시 구매 제한 프로토콜 가동." },
+      { id: "chk-25", category: "cat-6", categoryTitle: "6. [예산/보안] 일일 22:00 정산 및 데이터 무결성 보존", title: "점검 기록 및 온도 로그 3년 보존 원칙 준수", desc: "감사 원장 데이터 및 일일 점검 로그 파일 무단 삭제 금지", dept: "MKT", store: "ALL", riskLevel: "CRITICAL", deadline: "상시", guide: "데이터 무단 삭제 엄금." }
+    ];
+
+    /* ==========================================================================
+       2. Application State Management & Storage Key
+       ========================================================================== */
+    const STORAGE_KEY = 'SHINSEGAE_RETAIL_CHECKLIST_DATA_V2026';
+
+    let AppState = {
+      selectedStore: 'ALL',
+      selectedDept: 'ALL',
+      statusFilter: 'ALL',
+      searchQuery: '',
+      checklistStatus: {},
+      tempLogs: [],
+      compliance: { agreed: false, agreedAt: null, agreedBy: '' },
+      spentBudget: 4850000
+    };
+
+    /* ==========================================================================
+       3. Lifecycle & Initialization
+       ========================================================================== */
+    document.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      initDDayTimer();
+      document.getElementById('print-date').innerText = new Date().toLocaleDateString('ko-KR');
+      render();
+    });
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(AppState));
+      render();
+    }
+
+    function loadState() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        try {
+          AppState = Object.assign(AppState, JSON.parse(saved));
+        } catch (e) {
+          console.error('Failed to parse local storage state', e);
+        }
+      }
+    }
+
+    /* ==========================================================================
+       4. Render Functions
+       ========================================================================== */
+    function render() {
+      renderStats();
+      renderChecklist();
+      renderTempLogs();
+      renderPledgeStatus();
+    }
+
+    function renderStats() {
+      const total = CHECKLIST_MASTER.length;
+      let checkedCount = 0;
+
+      CHECKLIST_MASTER.forEach(item => {
+        if (AppState.checklistStatus[item.id]?.checked) {
+          checkedCount++;
+        }
+      });
+
+      const percent = Math.round((checkedCount / total) * 100);
+      document.getElementById('stat-total-percent').innerText = `${percent}%`;
+      document.getElementById('stat-total-bar').style.width = `${percent}%`;
+      document.getElementById('stat-count-text').innerText = `${checkedCount} / ${total} 항목 완료`;
+
+      // Store Specific Remaining Count
+      const storeRemain = { CENTRAL: 0, RIVER: 0, PARK: 0 };
+      CHECKLIST_MASTER.forEach(item => {
+        const isDone = !!AppState.checklistStatus[item.id]?.checked;
+        if (!isDone) {
+          if (item.store === 'ALL' || item.store === 'CENTRAL') storeRemain.CENTRAL++;
+          if (item.store === 'ALL' || item.store === 'RIVER') storeRemain.RIVER++;
+          if (item.store === 'ALL' || item.store === 'PARK') storeRemain.PARK++;
+        }
+      });
+
+      document.getElementById('stat-cnt-central').innerText = `${storeRemain.CENTRAL}건`;
+      document.getElementById('stat-cnt-river').innerText = `${storeRemain.RIVER}건`;
+      document.getElementById('stat-cnt-park').innerText = `${storeRemain.PARK}건`;
+
+      // Budget Warning
+      const budgetVal = AppState.spentBudget || 0;
+      document.getElementById('stat-budget').innerText = `${budgetVal.toLocaleString()}원`;
+      const warnEl = document.getElementById('stat-budget-warn');
+      if (budgetVal >= 7000000) {
+        warnEl.innerHTML = `<span style="color:var(--color-danger); font-weight:bold;">⚠️ 한도 임박! (87.5% 초과)</span>`;
+      } else {
+        warnEl.innerText = `총 한도: 8,000,000원 (정상 운영)`;
+      }
+    }
+
+    function renderChecklist() {
+      const container = document.getElementById('checklist-container');
+      container.innerHTML = '';
+
+      // Group Master Items by Category
+      const categories = {};
+      CHECKLIST_MASTER.forEach(item => {
+        if (!categories[item.category]) {
+          categories[item.category] = { title: item.categoryTitle, items: [] };
+        }
+        categories[item.category].items.push(item);
+      });
+
+      Object.keys(categories).forEach(catKey => {
+        const category = categories[catKey];
+
+        // Filter Items
+        const filteredItems = category.items.filter(item => {
+          // Store filter
+          if (AppState.selectedStore !== 'ALL' && item.store !== 'ALL' && item.store !== AppState.selectedStore) return false;
+          // Dept filter
+          if (AppState.selectedDept !== 'ALL' && item.dept !== AppState.selectedDept) return false;
+          
+          // Status filter
+          const isChecked = !!AppState.checklistStatus[item.id]?.checked;
+          if (AppState.statusFilter === 'PENDING' && isChecked) return false;
+          if (AppState.statusFilter === 'DONE' && !isChecked) return false;
+          if (AppState.statusFilter === 'CRITICAL' && item.riskLevel !== 'CRITICAL') return false;
+
+          // Keyword search
+          if (AppState.searchQuery) {
+            const q = AppState.searchQuery.toLowerCase();
+            const matchTitle = item.title.toLowerCase().includes(q);
+            const matchDesc = item.desc.toLowerCase().includes(q);
+            const matchDept = item.dept.toLowerCase().includes(q);
+            if (!matchTitle && !matchDesc && !matchDept) return false;
+          }
+
+          return true;
+        });
+
+        if (filteredItems.length === 0) return;
+
+        // Render Category Container
+        const catCard = document.createElement('div');
+        catCard.className = 'card category-group';
+
+        let itemsHTML = '';
+        filteredItems.forEach(item => {
+          const isChecked = !!AppState.checklistStatus[item.id]?.checked;
+          const riskBadgeClass = item.riskLevel === 'CRITICAL' ? 'badge-critical' : (item.riskLevel === 'HIGH' ? 'badge-high' : 'badge-medium');
+          
+          itemsHTML += `
+            <div class="chk-item ${isChecked ? 'checked' : ''}" id="chk-card-${item.id}">
+              <div class="chk-header">
+                <input type="checkbox" class="chk-checkbox" ${isChecked ? 'checked' : ''} onchange="toggleCheck('${item.id}', this.checked)">
+                <div class="chk-body">
+                  <div class="chk-title">${item.title}</div>
+                  <div class="chk-desc">${item.desc}</div>
+                  <div class="badge-group">
+                    <span class="badge ${riskBadgeClass}">${item.riskLevel}</span>
+                    <span class="badge badge-dept">${item.dept}</span>
+                    <span class="badge badge-store">${item.store === 'ALL' ? '3개점 공통' : item.store}</span>
+                    <span class="badge" style="background: var(--color-slate-200);">${item.deadline}</span>
+                  </div>
+                  <button class="accordion-toggle" onclick="toggleAccordion('${item.id}')">
+                    🔍 상세 가이드 및 지침보기 ▼
+                  </button>
+                  <div class="accordion-content" id="acc-${item.id}">
+                    <b>[점검 지침]</b> ${item.guide}
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+        });
+
+        catCard.innerHTML = `
+          <div class="category-title">
+            <span>${category.title}</span>
+            <span style="font-size: 12px; font-weight: normal; color: var(--color-slate-500);">${filteredItems.length}개 항목</span>
+          </div>
+          ${itemsHTML}
+        `;
+
+        container.appendChild(catCard);
+      });
+
+      if (container.innerHTML === '') {
+        container.innerHTML = '<div class="card" style="text-align: center; color: var(--color-slate-500); padding: 30px;">조건에 일치하는 점검 항목이 없습니다.</div>';
+      }
+    }
+
+    function renderTempLogs() {
+      const listEl = document.getElementById('temp-log-list');
+      listEl.innerHTML = '';
+
+      if (!AppState.tempLogs || AppState.tempLogs.length === 0) {
+        listEl.innerHTML = '<div style="color: var(--color-slate-500); font-size: 12px; text-align: center; padding: 12px;">기록된 온도 데이터가 없습니다.</div>';
+        return;
+      }
+
+      AppState.tempLogs.slice().reverse().forEach((log, idx) => {
+        const item = document.createElement('div');
+        item.className = 'temp-log-item';
+        const isSafe = log.temp >= 0.0 && log.temp <= 5.0;
+        item.innerHTML = `
+          <div>
+            <b>${log.store}</b> (${log.slot})
+            <div style="color: var(--color-slate-500); font-size: 10px;">${log.time}</div>
+          </div>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <span class="badge ${isSafe ? '' : 'badge-critical'}" style="${isSafe ? 'background: var(--color-success-bg); color: var(--color-success); border:1px solid #A7F3D0;' : ''}">
+              ${log.temp} ℃ (${isSafe ? '정상' : '경고'})
+            </span>
+            <button onclick="deleteTempLog(${log.id})" style="background:none; border:none; color:#999; cursor:pointer;">✕</button>
+          </div>
+        `;
+        listEl.appendChild(item);
+      });
+    }
+
+    function renderPledgeStatus() {
+      const btnLabel = document.getElementById('pledge-status-btn');
+      if (AppState.compliance && AppState.compliance.agreed) {
+        btnLabel.innerText = `✅ 서약 완료 (${AppState.compliance.agreedBy})`;
+      } else {
+        btnLabel.innerText = `✍️ 준수 서약하기`;
+      }
+    }
+
+    /* ==========================================================================
+       5. Interaction Handlers
+       ========================================================================== */
+    function toggleCheck(id, checked) {
+      AppState.checklistStatus[id] = { checked, timestamp: new Date().toISOString() };
+      saveState();
+    }
+
+    function toggleAccordion(id) {
+      const el = document.getElementById(`acc-${id}`);
+      if (el) el.classList.toggle('show');
+    }
+
+    function setFilter(type, value, element) {
+      if (type === 'store') AppState.selectedStore = value;
+      if (type === 'dept') AppState.selectedDept = value;
+
+      const parent = element.parentElement;
+      parent.querySelectorAll('.filter-chip').forEach(chip => chip.classList.remove('active'));
+      element.classList.add('active');
+
+      render();
+    }
+
+    function setStatusFilter(val) {
+      AppState.statusFilter = val;
+      render();
+    }
+
+    function onSearchChange(val) {
+      AppState.searchQuery = val;
+      render();
+    }
+
+    function handleTempSubmit(e) {
+      e.preventDefault();
+      const store = document.getElementById('qc-store').value;
+      const slot = document.getElementById('qc-slot').value;
+      const tempVal = parseFloat(document.getElementById('qc-temp').value);
+
+      if (isNaN(tempVal)) return;
+
+      const newLog = {
+        id: Date.now(),
+        store,
+        slot,
+        temp: tempVal,
+        time: new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })
+      };
+
+      if (!AppState.tempLogs) AppState.tempLogs = [];
+      AppState.tempLogs.push(newLog);
+
+      if (tempVal > 5.0 || tempVal < 0.0) {
+        alert(`🚨 [온도 이탈 경고] ${tempVal}℃는 적정 관리 온도(0℃~5℃)를 벗어났습니다!\n즉시 비상 대응 프로토콜을 확인하십시오.`);
+        openModal('modal-contingency');
+      }
+
+      document.getElementById('qc-temp').value = '';
+      saveState();
+    }
+
+    function deleteTempLog(id) {
+      AppState.tempLogs = AppState.tempLogs.filter(l => l.id !== id);
+      saveState();
+    }
+
+    function submitPledge() {
+      const name = document.getElementById('pledge-name-input').value.trim();
+      if (!name) {
+        alert('서약자 성명을 입력해 주세요.');
+        return;
+      }
+      AppState.compliance = {
+        agreed: true,
+        agreedAt: new Date().toISOString(),
+        agreedBy: name
+      };
+      closeModal('modal-pledge');
+      saveState();
+      alert('4대 절대 금지 수칙 준수 서약이 저장되었습니다.');
+    }
+
+    function updateBudget() {
+      const val = parseInt(document.getElementById('budget-input-val').value, 10);
+      if (isNaN(val)) return;
+      AppState.spentBudget = val;
+      closeModal('modal-budget');
+      saveState();
+    }
+
+    function initDDayTimer() {
+      const targetDate = new Date('2026-09-04T09:00:00').getTime();
+
+      function updateTimer() {
+        const now = new Date().getTime();
+        const diff = targetDate - now;
+
+        if (diff <= 0) {
+          document.getElementById('dday-timer').innerText = '🎉 행사 진행 중';
+          return;
+        }
+
+        const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+        const mins = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+        document.getElementById('dday-timer').innerText = `⏳ D-${days} (${hours}시간 ${mins}분 전)`;
+      }
+
+      updateTimer();
+      setInterval(updateTimer, 60000);
+    }
+
+    /* Modal Controllers */
+    function openModal(id) { document.getElementById(id).classList.add('active'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+
+    /* Backup & Reset */
+    function exportJSON() {
+      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(AppState, null, 2));
+      const downloadAnchor = document.createElement('a');
+      downloadAnchor.setAttribute("href", dataStr);
+      downloadAnchor.setAttribute("download", `Shinsegae_Retail_Checklist_Backup_${new Date().toISOString().slice(0,10)}.json`);
+      document.body.appendChild(downloadAnchor);
+      downloadAnchor.click();
+      downloadAnchor.remove();
+    }
+
+    function resetAllData() {
+      if (confirm('모든 점검 내역 및 온도 기록이 초기화됩니다. 정말 초기화하시겠습니까?')) {
+        localStorage.removeItem(STORAGE_KEY);
+        location.reload();
+      }
+    }
+  </script>
+</body>
+</html>
